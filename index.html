@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>창업입문 퀴즈</title>
+<style>
+body{font-family:Arial,'Noto Sans KR',sans-serif;background:#f4f4f5;margin:0;padding:16px;color:#111}
+.box{max-width:760px;margin:auto;background:white;border-radius:16px;padding:18px;box-shadow:0 4px 18px #0001}
+h1{font-size:24px;margin:0 0 8px}
+button,select{font-size:16px;border-radius:10px;border:1px solid #bbb;padding:10px;margin:4px;background:white}
+button{cursor:pointer}.main{background:#111;color:white}
+.choice{display:block;width:100%;text-align:left;margin:8px 0;padding:14px;border:1px solid #ccc;border-radius:12px;background:white}
+.ok{background:#dcfce7!important;border-color:#16a34a!important}.no{background:#fee2e2!important;border-color:#dc2626!important}
+.tag{display:inline-block;background:#eef2ff;padding:6px 10px;border-radius:999px;margin:4px 4px 8px 0;font-weight:bold}
+#q{font-size:21px;font-weight:bold;line-height:1.45;margin:12px 0}
+#exp{background:#f3f4f6;border-radius:12px;padding:12px;margin-top:12px;display:none;line-height:1.5}
+.small{color:#666;font-size:14px}.wrong{border:1px solid #ddd;border-radius:12px;padding:10px;margin:8px 0;background:#fafafa}
+</style>
+</head>
+<body>
+<div class="box">
+<h1>창업입문 전체범위 4지선다 퀴즈</h1>
+<div class="small">문제 선택지는 시작할 때마다 섞임. 오답노트는 기기에 저장됨.</div>
+<p>
+<select id="week">
+<option value="전체">전체</option>
+<option>10주차</option><option>12주차</option><option>13주차</option><option>15주차</option><option>16주차</option>
+<option value="오답">오답만</option>
+</select>
+<select id="num"><option>10</option><option>20</option><option>30</option><option value="999">전부</option></select>
+<button class="main" onclick="start()">시작</button>
+<button onclick="showWrong()">오답노트</button>
+<button onclick="clearWrong()">오답삭제</button>
+</p>
+<div>
+<span class="tag" id="countTag"></span>
+<span class="tag" id="scoreTag">점수 0</span>
+<span class="tag" id="posTag">대기</span>
+</div>
+<hr>
+<div id="weekTag" class="tag">대기</div>
+<div id="q">시작 버튼을 눌러줘.</div>
+<div id="choices"></div>
+<div id="exp"></div>
+<p>
+<button onclick="prev()">이전</button>
+<button class="main" onclick="next()">다음</button>
+</p>
+<div id="wrongBox"></div>
+</div>
+
+<script>
+var BANK = [
+    {"week":"10주차","q":"기업가적 대학의 '제3의 임무'로 가장 적절한 것은?","choices":["교육과 연구만 수행","사회공헌 및 경제 발전에 기여","입학정원 확대","대학 홍보 강화"],"answer":1,"exp":"제3의 임무는 교육·연구를 넘어 사회공헌과 경제 발전에 기여하는 역할이다."},
+    {"week":"10주차","q":"기업가적 대학의 핵심 구성요소가 아닌 것은?","choices":["기업가정신 교육","경험적 기업가정신 교육","벤처창출 시스템","입학정원 확대"],"answer":3,"exp":"핵심 구성요소는 기업가정신 교육, 경험적 교육, 벤처창출, 외부기관 협력이다."},
+    {"week":"10주차","q":"기업가적 대학에서 결과물로 가장 중요하게 간주되는 것은?","choices":["창업","시험 성적","교내 행사 수","교수 임용 방식"],"answer":0,"exp":"벤처 창출 요소에서 가장 중요한 결과물은 창업이다."},
+    {"week":"10주차","q":"기업가적 대학이 외부 협력을 필요로 하는 이유는?","choices":["개방시스템으로 이해관계자와 상호작용하기 때문","대학은 외부와 분리되어야 하기 때문","교육을 줄이기 위해서","연구를 중단하기 위해서"],"answer":0,"exp":"기업가적 대학은 외부 이해관계자와 협력해야 한다."},
+    {"week":"10주차","q":"바이-돌 법(Bayh-Dole Act)과 관련 깊은 것은?","choices":["산학협력과 기술이전 촉진","창업교육 금지","연구중심대학 폐지","교양교육 폐지"],"answer":0,"exp":"바이-돌 법은 대학 기술이전과 산학협력 강화의 맥락에서 설명된다."},
+    {"week":"10주차","q":"1947년 하버드에서 창업 강의를 시작한 인물은?","choices":["마일즈 메이스","훔볼트","콜만","스티브 잡스"],"answer":0,"exp":"1947년 Myles Mace가 하버드에서 Entrepreneurship 강의를 시작했다."},
+    {"week":"10주차","q":"1971년 MBA 과정으로 창업학 전공을 개설한 대학은?","choices":["USC","하버드","미시간","MIT"],"answer":0,"exp":"1971년 USC에서 MBA 창업학 전공을 개설했다."},
+    {"week":"10주차","q":"창업교육 활동의 지식 단계 순서로 적절한 것은?","choices":["명시지식→암묵지식→응용→강화","강화→응용→명시지식→암묵지식","응용→강화→명시지식→암묵지식","암묵지식→강화→응용→명시지식"],"answer":0,"exp":"자료에는 명시지식 습득–암묵지식 습득–응용–강화 단계로 제시된다."},
+    {"week":"10주차","q":"USC의 창업 지원 프로그램으로 적절한 것은?","choices":["New Venture Seed Competition","Lavin Start-Up Fund","THE DREXEL CO-OP","Spirit Awards"],"answer":0,"exp":"New Venture Seed Competition은 USC 사례에 제시된다."},
+    {"week":"10주차","q":"네덜란드 대학 창업교육의 특징이 아닌 것은?","choices":["문제중심학습","학문 간 융합","학생주도 교육활동","교수 중심 암기교육 강화"],"answer":3,"exp":"네덜란드 사례는 문제중심학습, 융합, 학생주도 등이 핵심이다."},
+
+    {"week":"12주차","q":"창업 실패를 학습 관점에서 볼 때 적절한 설명은?","choices":["재도전을 위한 경험과 지식 축적","창업가에게 영구 낙인","반드시 창업 중단 신호","기업가정신과 무관"],"answer":0,"exp":"실패는 재도전을 위한 학습 경험으로 활용될 수 있다."},
+    {"week":"12주차","q":"연속적 창업의 의미는?","choices":["여러 번 창업 경험을 축적하며 재도전","한 기업에서 평생 근무","정부지원금만 반복 신청","창업교육을 듣지 않음"],"answer":0,"exp":"연속적 창업은 창업 경험을 바탕으로 반복 도전하는 것이다."},
+    {"week":"12주차","q":"창업 실패 후 가장 먼저 필요한 태도는?","choices":["실패 원인을 객관적으로 진단","모든 책임을 외부에 전가","자료 폐기","무조건 팀 해산"],"answer":0,"exp":"재도전을 위해 실패 원인 분석이 필요하다."},
+    {"week":"12주차","q":"재도전 생태계가 필요한 이유는?","choices":["실패 경험을 사회적 자산으로 전환할 수 있기 때문","실패자를 배제하기 위해","창업가 도전을 줄이기 위해","실패를 처벌하기 위해"],"answer":0,"exp":"재도전 생태계는 실패 경험을 학습 자산으로 바꾸는 데 중요하다."},
+    {"week":"12주차","q":"창업 실패를 줄이기 위한 사전 활동은?","choices":["시장 검증과 고객 문제 확인","제품 완성 전 고객 접촉 금지","경쟁자 조사 생략","사업계획서 생략"],"answer":0,"exp":"고객 문제와 시장성을 검증해야 실패 가능성을 낮출 수 있다."},
+    {"week":"12주차","q":"재창업 과정에서 중요한 역량은?","choices":["실패에서 학습하고 전략 수정","이전 방식 그대로 반복","시장조사 생략","투자금만 확대"],"answer":0,"exp":"재창업은 학습과 전략 수정이 핵심이다."},
+    {"week":"12주차","q":"창업 실패 후 피해야 할 행동은?","choices":["원인 검토 없이 동일 방식 재도전","고객 반응 분석","현금흐름 점검","비즈니스 모델 수정"],"answer":0,"exp":"원인 분석 없는 재도전은 같은 실패를 반복할 가능성이 높다."},
+    {"week":"12주차","q":"실패 분석에서 시장 측면 점검사항은?","choices":["고객 수요와 경쟁 상황","대표자 출생지","사무실 색상","회사 로고 글꼴"],"answer":0,"exp":"시장 측면에서는 고객 수요, 경쟁, 시장규모 등을 점검한다."},
+
+    {"week":"13주차","q":"기업가정신의 핵심 태도는?","choices":["기회 포착·위험감수·가치창출","안정성만 추구","규정 업무만 반복","결정을 모두 타인에게 맡김"],"answer":0,"exp":"기업가정신은 기회 포착, 혁신, 위험감수, 가치창출과 관련된다."},
+    {"week":"13주차","q":"창업 트렌드를 분석하는 이유는?","choices":["시장 변화와 고객 요구를 파악해 기회를 찾기 위해","유행어 암기","경쟁 회피","제품 개발 중단"],"answer":0,"exp":"트렌드 분석은 변화 속에서 창업 기회를 찾기 위한 과정이다."},
+    {"week":"13주차","q":"창업 성공 사례 분석에서 핵심적으로 봐야 할 것은?","choices":["성공 요인과 비즈니스 모델 원리","창업자 외모","회사 이름 길이","홈페이지 색상"],"answer":0,"exp":"사례 학습은 성공 요인과 모델 구조 파악이 목적이다."},
+    {"week":"13주차","q":"조직 내부에서도 기업가정신이 필요한 이유는?","choices":["기존 조직에서도 혁신과 기회 창출이 필요하기 때문","창업자에게만 필요","조직에서는 변화 불필요","공공기관 적용 불가"],"answer":0,"exp":"기업가정신은 창업뿐 아니라 조직 내 혁신에도 필요하다."},
+    {"week":"13주차","q":"창업 기회 발견에 가까운 활동은?","choices":["고객의 불편과 미충족 욕구 관찰","제품명 먼저 정하고 고객 무시","경쟁사 조사 생략","가격 무조건 인상"],"answer":0,"exp":"고객 문제와 미충족 욕구 관찰은 기회 발견의 출발점이다."},
+    {"week":"13주차","q":"기업가적 사고에서 혁신의 의미는?","choices":["새로운 방식으로 문제 해결과 가치 창출","기존 방식 반복","위험 완전 제거","시장 진입 포기"],"answer":0,"exp":"혁신은 새로운 방법으로 가치를 창출하는 활동이다."},
+    {"week":"13주차","q":"창업가가 위험을 다루는 방식으로 적절한 것은?","choices":["위험을 인식하고 관리하며 도전","위험이 있으면 무조건 포기","위험을 계산하지 않음","모든 위험을 고객에게 전가"],"answer":0,"exp":"위험감수는 무모함이 아니라 관리된 도전이다."},
+    {"week":"13주차","q":"창업 성공 가능성을 높이는 검증 활동은?","choices":["MVP와 고객 피드백으로 가설 검증","완제품 전까지 비공개","수익모델 생략","고객군 미설정"],"answer":0,"exp":"가설 검증과 고객 피드백이 중요하다."},
+
+    {"week":"15주차","q":"비즈니스 모델의 의미는?","choices":["가치를 창출·전달하고 수익을 얻는 방식","제품 사진 촬영 방식","사무실 배치 방식","출퇴근 기록 방식"],"answer":0,"exp":"비즈니스 모델은 가치 창출, 전달, 수익 획득 구조를 말한다."},
+    {"week":"15주차","q":"고객세그먼트는 무엇인가?","choices":["가치를 제공하려는 고객 집단","생산 원재료","법인등기 절차","광고 문구 글자 수"],"answer":0,"exp":"고객세그먼트는 누구에게 가치를 제공할 것인지를 나타낸다."},
+    {"week":"15주차","q":"가치제안에 해당하는 질문은?","choices":["고객에게 어떤 문제 해결과 가치를 제공하는가?","직원 급여는 얼마인가?","로고 색은 무엇인가?","사무실 면적은 얼마인가?"],"answer":0,"exp":"가치제안은 고객 문제 해결과 제공 가치에 관한 영역이다."},
+    {"week":"15주차","q":"채널은 무엇을 뜻하는가?","choices":["고객에게 가치를 전달하고 소통하는 경로","회계장부","창업자의 전공","인허가 목록"],"answer":0,"exp":"채널은 고객과 접촉하고 가치제안을 전달하는 경로이다."},
+    {"week":"15주차","q":"고객관계는 무엇을 기술하는가?","choices":["고객과 어떤 관계를 형성·유지할 것인지","제품 원가만 계산","주주총회 절차","공장 위치"],"answer":0,"exp":"고객관계는 고객과의 관계 형성 및 유지 방식을 설명한다."},
+    {"week":"15주차","q":"수익원은 무엇인가?","choices":["고객으로부터 돈을 버는 방식","사회봉사 시간","임대차 계약","직원 복지제도"],"answer":0,"exp":"수익원은 가치 제공의 대가로 수익을 얻는 방식이다."},
+    {"week":"15주차","q":"핵심자원은 무엇인가?","choices":["비즈니스 모델 운영에 필요한 주요 자산","고객 불만 목록만","경쟁사 광고문구","시험 범위"],"answer":0,"exp":"핵심자원은 가치 창출과 운영에 필요한 주요 자산이다."},
+    {"week":"15주차","q":"핵심활동은 무엇인가?","choices":["비즈니스 모델 작동에 필요한 필수 활동","점심 메뉴","대표자의 취미","고객 생년월일"],"answer":0,"exp":"핵심활동은 가치 창출·전달을 위해 필요한 활동이다."},
+    {"week":"15주차","q":"핵심파트너는 무엇인가?","choices":["공급자와 협력자 네트워크","고객 영수증","직원 휴가 계획","회사 슬로건"],"answer":0,"exp":"핵심파트너는 공급자, 협력자 등 외부 네트워크를 의미한다."},
+    {"week":"15주차","q":"비용구조는 무엇인가?","choices":["비즈니스 모델 운영에 발생하는 주요 비용","고객 문자","창업자 자기소개","제품 색상표"],"answer":0,"exp":"비용구조는 모델 운영에 필요한 비용 항목을 나타낸다."},
+    {"week":"15주차","q":"비즈니스 모델 혁신 유형으로 적절한 것은?","choices":["산업모델·수익모델·기업모델 혁신","암기모델·시험모델·출석모델 혁신","로고·명함·좌석 혁신","교재·분필·칠판 혁신"],"answer":0,"exp":"비즈니스 모델 혁신 유형은 산업모델, 수익모델, 기업모델 혁신이다."},
+    {"week":"15주차","q":"비즈니스 모델 혁신 단계로 적절한 것은?","choices":["계획수립→발견→개발 및 디자인→전환→상업화","상업화→폐업→암기→전환→종강","로고제작→출석→시험→채점→종강","채용→해고→이전→폐쇄→정리"],"answer":0,"exp":"자료에는 계획수립, 발견, 개발 및 디자인, 전환, 상업화 단계가 제시된다."},
+
+    {"week":"16주차","q":"사업계획서의 주요 목적은?","choices":["사업 아이디어와 실행계획을 체계적으로 정리하고 설득","회사 이름 꾸미기","창업 미루기","고객조사 생략"],"answer":0,"exp":"사업계획서는 사업의 타당성과 실행 가능성을 설명하고 설득하는 문서다."},
+    {"week":"16주차","q":"사업계획서에 포함되어야 할 핵심 내용은?","choices":["시장분석·비즈니스 모델·마케팅·재무계획","대표자 취미와 혈액형","강의실 청소계획만","로고 색상만"],"answer":0,"exp":"사업계획서는 시장, 제품/서비스, BM, 마케팅, 운영, 재무 등을 포함한다."},
+    {"week":"16주차","q":"시장분석을 하는 이유는?","choices":["고객·경쟁·시장규모를 파악해 사업성 판단","글자 수 늘리기","로고 정하기","책상 수 세기"],"answer":0,"exp":"시장분석은 고객 수요와 경쟁상황, 시장 규모를 검토한다."},
+    {"week":"16주차","q":"문제 정의에 가까운 질문은?","choices":["고객이 어떤 불편이나 필요를 가지고 있는가?","대표 취미는 무엇인가?","벽지는 무슨 색인가?","출근 시간은 몇 시인가?"],"answer":0,"exp":"문제 정의는 고객이 겪는 문제와 필요를 명확히 하는 단계다."},
+    {"week":"16주차","q":"좋은 사업계획서의 특징은?","choices":["시장성·수익성·실행가능성이 명확","문장이 길고 근거 없음","재무계획 없음","고객이 불명확"],"answer":0,"exp":"투자자 관점에서는 시장성, 수익성, 팀의 실행력이 중요하다."},
+    {"week":"16주차","q":"재무계획에서 다루는 내용은?","choices":["매출·비용·손익·자금조달 계획","자리배치","MBTI만","고객 생일 목록"],"answer":0,"exp":"재무계획은 매출, 비용, 손익, 자금조달 등을 다룬다."},
+    {"week":"16주차","q":"사업계획서 작성 시 피해야 할 것은?","choices":["근거 없는 과장과 비현실적 매출 추정","고객 문제 제시","경쟁사 분석","수익모델 설명"],"answer":0,"exp":"근거 없는 과장은 신뢰를 떨어뜨린다."},
+    {"week":"16주차","q":"경쟁사 분석의 목적은?","choices":["차별화 전략과 시장 내 위치 파악","경쟁사 무조건 따라 하기","고객 숨기기","제품 개발 중단"],"answer":0,"exp":"경쟁분석은 차별화와 포지셔닝을 정하는 데 필요하다."},
+    {"week":"16주차","q":"마케팅 전략에 포함될 수 있는 것은?","choices":["목표고객·가격·유통·홍보 전략","교수 이름 목록","시험 시간표","건물 층수"],"answer":0,"exp":"마케팅 전략은 목표 고객에게 어떻게 판매·홍보할지 다룬다."},
+    {"week":"16주차","q":"사업계획서에서 팀 역량을 설명하는 이유는?","choices":["계획 실행 능력을 보여주기 위해","키 비교를 위해","사무실 위치 선정","회사명 변경"],"answer":0,"exp":"팀 역량은 사업 실행 가능성을 평가하는 중요한 요소다."}
+];
+var quiz = [];
+var idx = 0;
+var score = 0;
+var wrong = [];
+try { wrong = JSON.parse(localStorage.getItem('startup_wrong_simple') || '[]'); } catch(e) { wrong = []; }
+
+function byId(id){ return document.getElementById(id); }
+function shuffle(a){
+  var arr = a.slice();
+  for(var i=arr.length-1;i>0;i--){
+    var j = Math.floor(Math.random()*(i+1));
+    var t = arr[i]; arr[i]=arr[j]; arr[j]=t;
+  }
+  return arr;
+}
+function updateTop(){
+  byId('countTag').innerText = '문제은행 ' + BANK.length + '문항';
+  byId('scoreTag').innerText = '점수 ' + score + ' / ' + (quiz.length || 0);
+  byId('posTag').innerText = quiz.length ? ((idx+1) + ' / ' + quiz.length) : '대기';
+  try { localStorage.setItem('startup_wrong_simple', JSON.stringify(wrong)); } catch(e){}
+}
+function start(){
+  var w = byId('week').value;
+  var n = parseInt(byId('num').value,10);
+  var source;
+  if(w === '오답'){
+    source = wrong.map(function(x){ return x.item; });
+  } else if(w === '전체'){
+    source = BANK.slice();
+  } else {
+    source = BANK.filter(function(x){ return x.week === w; });
+  }
+  if(source.length === 0){ alert('문제가 없거나 오답이 없어.'); return; }
+  source = shuffle(source).slice(0, Math.min(n, source.length));
+  quiz = source.map(function(item){
+    return {item:item, order:shuffle([0,1,2,3]), picked:null};
+  });
+  idx = 0; score = 0;
+  byId('wrongBox').innerHTML = '';
+  render();
+}
+function render(){
+  if(quiz.length === 0){ updateTop(); return; }
+  var cur = quiz[idx];
+  var item = cur.item;
+  byId('weekTag').innerText = item.week;
+  byId('q').innerText = (idx+1) + '. ' + item.q;
+  byId('choices').innerHTML = '';
+  byId('exp').style.display = cur.picked === null ? 'none' : 'block';
+  byId('exp').innerText = '해설: ' + item.exp;
+  for(var k=0;k<cur.order.length;k++){
+    (function(displayIndex){
+      var originalIndex = cur.order[displayIndex];
+      var btn = document.createElement('button');
+      btn.className = 'choice';
+      btn.innerText = ['① ','② ','③ ','④ '][displayIndex] + item.choices[originalIndex];
+      if(cur.picked !== null){
+        if(originalIndex === item.answer) btn.className += ' ok';
+        if(cur.picked === displayIndex && originalIndex !== item.answer) btn.className += ' no';
+      }
+      btn.onclick = function(){ choose(displayIndex, originalIndex); };
+      byId('choices').appendChild(btn);
+    })(k);
+  }
+  updateTop();
+}
+function choose(displayIndex, originalIndex){
+  var cur = quiz[idx];
+  if(cur.picked !== null) return;
+  cur.picked = displayIndex;
+  if(originalIndex === cur.item.answer){
+    score++;
+  } else {
+    var key = cur.item.week + '|' + cur.item.q;
+    var exists = wrong.some(function(x){ return x.key === key; });
+    if(!exists){ wrong.push({key:key, item:cur.item, picked:cur.item.choices[originalIndex]}); }
+  }
+  render();
+}
+function next(){
+  if(quiz.length === 0) return;
+  if(idx < quiz.length-1){ idx++; render(); }
+  else { alert('끝! 점수: ' + score + ' / ' + quiz.length); }
+}
+function prev(){
+  if(quiz.length === 0) return;
+  if(idx > 0){ idx--; render(); }
+}
+function showWrong(){
+  if(wrong.length === 0){ byId('wrongBox').innerHTML = '<hr><b>오답노트</b><p>아직 오답 없음.</p>'; return; }
+  var html = '<hr><h2>오답노트</h2>';
+  for(var i=0;i<wrong.length;i++){
+    var x = wrong[i];
+    html += '<div class="wrong"><b>'+(i+1)+'. ['+x.item.week+'] '+x.item.q+'</b><br>네 답: '+x.picked+'<br>정답: '+x.item.choices[x.item.answer]+'<br><span class="small">'+x.item.exp+'</span></div>';
+  }
+  byId('wrongBox').innerHTML = html;
+}
+function clearWrong(){
+  if(confirm('오답노트를 지울까?')){
+    wrong = [];
+    try { localStorage.removeItem('startup_wrong_simple'); } catch(e){}
+    showWrong();
+    updateTop();
+  }
+}
+updateTop();
+</script>
+</body>
+</html>
